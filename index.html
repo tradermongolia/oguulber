@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Унших Шаарны Тоглоом - 1А Анги</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #7dd3fc;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: none;
+        }
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+        }
+        /* Custom smooth range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        @keyframes popBounce {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-bounce {
+            animation: popBounce 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        /* Scrollbar styling for modal */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- Fullscreen Interactive Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Floating Control Bar -->
+    <header class="fixed top-0 left-0 right-0 z-20 px-2 pt-[max(0.4rem,env(safe-area-inset-top))] pb-1.5 sm:p-3.5 pointer-events-none">
+        <div class="max-w-6xl mx-auto flex flex-col gap-1.5 sm:gap-2 bg-white/92 backdrop-blur-md px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl shadow-lg border-2 border-amber-300 pointer-events-auto">
+            
+            <!-- Row 1: 1A Class Emblem, Stage Progress, Score & Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+                
+                <!-- Left: 1A Class Badge + Title + Score -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-orange-500 flex flex-col items-center justify-center text-white shadow-md border-2 border-white shrink-0">
+                        <span class="text-sm sm:text-base font-black leading-none tracking-tight">1А</span>
+                        <span class="text-[8px] sm:text-[9px] font-extrabold uppercase opacity-90 leading-none mt-0.5">анги</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-xs sm:text-base font-black text-slate-800 leading-tight truncate">Унших Шаар</h1>
+                            <span id="stageThemeBadge" class="hidden md:inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 truncate max-w-[175px]">
+                                1. Монгол тал нутаг
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] sm:text-xs font-extrabold text-emerald-700 mt-0.5">
+                            <span>Нийт: <strong id="scoreDisplay" class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded-md">0</strong></span>
+                            <span class="text-slate-400">•</span>
+                            <span class="text-amber-700">Үе: <strong id="stageNumberDisplay" class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-md">1 / 10</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: 5-Star Stage Progress Bar -->
+                <div class="order-3 sm:order-2 w-full sm:w-auto flex-1 max-w-xs mx-auto bg-amber-50/90 border border-amber-200 px-2.5 py-1 rounded-xl flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-black text-amber-800 shrink-0">⭐ Ахиц:</span>
+                    <div id="stageStarsContainer" class="flex items-center justify-center gap-1 flex-1">
+                        <!-- 5 star icons rendered via JS -->
+                    </div>
+                    <span id="stageStepText" class="text-[11px] font-black text-amber-900 shrink-0">0/5</span>
+                </div>
+
+                <!-- Right: Stage Selector, Sentences Modal, Sound & Pause -->
+                <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
+                    <button onclick="openStageSelectModal()" title="Үе сонгох" class="btn-3d flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl whitespace-nowrap">
+                        <span>🏆</span>
+                        <span class="hidden sm:inline">Үеүүд</span>
+                    </button>
+
+                    <button onclick="openListModal()" class="btn-3d flex items-center gap-1 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-[11px] sm:text-xs px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-xl whitespace-nowrap">
+                        <span>📖</span>
+                        <span>Өгүүлбэр (<span id="activeCountTop">62/104</span>)</span>
+                    </button>
+
+                    <button id="soundBtn" onclick="toggleSound()" title="Дуу хаах / нээх" class="btn-3d w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold flex items-center justify-center text-sm sm:text-base shrink-0">
+                        🔊
+                    </button>
+
+                    <button id="pauseBtn" onclick="togglePause()" title="Зогсоох / Үргэлжлүүлэх" class="btn-3d w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center text-sm sm:text-base shrink-0">
+                        ⏸️
+                    </button>
+                </div>
+            </div>
+
+            <!-- Row 2: Mode Switcher -->
+            <div class="flex items-center justify-between gap-2 pt-0.5 border-t border-slate-100">
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+                    <button id="modeWordBtn" onclick="setGameMode('word')" class="flex-1 sm:flex-initial px-2 sm:px-3.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                        🎈 Үг унших
+                    </button>
+                    <button id="modeSentenceBtn" onclick="setGameMode('sentence')" class="flex-1 sm:flex-initial px-2 sm:px-3.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-slate-600 hover:text-slate-900 whitespace-nowrap">
+                        〰️ Өгүүлбэр унших
+                    </button>
+                    <button id="modeMixedBtn" onclick="setGameMode('mixed')" class="flex-1 sm:flex-initial px-2 sm:px-3.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-amber-500 text-white shadow-sm whitespace-nowrap">
+                        ✨ Холимог
+                    </button>
+                </div>
+                <span id="mobileThemeLabel" class="md:hidden text-[11px] font-black text-sky-700 truncate max-w-[145px] shrink-0">
+                    1. Монгол тал
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bottom Floating Speed & Spawn Control HUD -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4 pointer-events-none">
+        <div class="max-w-2xl mx-auto flex items-center justify-between gap-2.5 sm:gap-3 bg-white/92 backdrop-blur-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl shadow-lg border-2 border-amber-200 pointer-events-auto">
+            
+            <!-- Speed Slider -->
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+                <span class="text-xs sm:text-sm font-extrabold text-slate-700 whitespace-nowrap shrink-0">🐢 Хурд:</span>
+                <input id="speedSlider" type="range" min="1" max="10" value="3" oninput="updateSpeed(this.value)" class="w-full min-w-[60px]">
+                <span id="speedLabel" class="text-[11px] sm:text-sm font-black text-amber-600 w-16 sm:w-20 text-right shrink-0">Удаан</span>
+            </div>
+
+            <!-- Next / Spawn Balloon Immediately -->
+            <button onclick="spawnImmediateBalloon()" class="btn-3d bg-gradient-to-r from-orange-400 to-rose-500 hover:from-orange-500 hover:to-rose-600 text-white font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1 shrink-0 whitespace-nowrap">
+                <span>🎈 Шинэ шаар</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Stage Advance Celebration Banner / Overlay -->
+    <div id="stageUpBanner" class="hidden fixed inset-0 z-30 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4 pointer-events-auto">
+        <div class="animate-pop-bounce bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center border-4 border-amber-400 relative overflow-hidden">
+            <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 font-black text-xs px-3 py-1 rounded-full mb-2">
+                <span>🏫 1А АНГИ</span>
+                <span>•</span>
+                <span id="stageUpBadgeText">2-Р ҮЕ</span>
+            </div>
+            <div id="stageUpEmoji" class="text-5xl sm:text-6xl my-2">🌈</div>
+            <h2 id="stageUpTitle" class="text-xl sm:text-2xl font-black text-slate-800">Баяр хүргэе!</h2>
+            <p id="stageUpSubtitle" class="text-sm sm:text-base font-extrabold text-emerald-600 mt-1">
+                2-р үе: Солонготой цэцэгт хөндий рүү орлоо!
+            </p>
+            <div class="mt-4 flex justify-center gap-1.5 text-2xl">
+                <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+            </div>
+            <button onclick="continueToNextStage()" class="btn-3d mt-5 w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-black text-base sm:text-lg shadow-lg">
+                🚀 Үргэлжлүүлэх
+            </button>
+        </div>
+    </div>
+
+    <!-- Grand Victory Modal (All 10 Stages Completed!) -->
+    <div id="victoryModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-pop-bounce bg-gradient-to-b from-amber-50 via-white to-sky-50 rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 text-center border-4 border-amber-400">
+            <div class="inline-block bg-gradient-to-r from-rose-500 to-amber-500 text-white font-black text-sm px-4 py-1.5 rounded-full shadow-md mb-3">
+                🏆 1А АНГИЙН АВАРГА УНШИГЧ 🏆
+            </div>
+            <div class="text-6xl sm:text-7xl my-2">👑🎉🎈</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-2">Гайхалтай! Бүх 10 үеийг давлаа!</h2>
+            <p class="text-sm sm:text-base font-bold text-slate-600 mt-2">
+                Чи нийт <span id="victoryTotalScore" class="text-emerald-600 font-black text-lg">50</span> шаарыг амжилттай уншиж хагаллаа. 1А ангийнхандаа баяр хүргэе!
+            </p>
+            <div class="grid grid-cols-5 gap-2 my-5 bg-amber-100/80 p-3 rounded-2xl border border-amber-300 text-xl sm:text-2xl">
+                <span>🏔️</span><span>🌈</span><span>🦊</span><span>🐳</span><span>🚀</span>
+                <span>🍭</span><span>🦕</span><span>⛄</span><span>🚜</span><span>🏰</span>
+            </div>
+            <button onclick="restartWholeGame()" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-orange-500 hover:opacity-95 text-white font-black text-lg shadow-lg">
+                🔄 Дахин тоглох (1-р үеэс)
+            </button>
+        </div>
+    </div>
+
+    <!-- Stage Selection Modal -->
+    <div id="stageSelectModal" class="hidden fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[86dvh] flex flex-col overflow-hidden border-4 border-amber-400">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-5 py-3.5 flex items-center justify-between text-white shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🗺️</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black">1А Анги — 10 Үеийн Аялал</h2>
+                        <p class="text-xs text-amber-100 font-bold">Аль ч үеийг сонгож арын фоныг сольж тоглох боломжтой</p>
+                    </div>
+                </div>
+                <button onclick="closeStageSelectModal()" class="w-9 h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center font-black">✕</button>
+            </div>
+            <div id="stageGridContainer" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50">
+                <!-- Populated via JS -->
+            </div>
+            <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between">
+                <button onclick="restartWholeGame(); closeStageSelectModal();" class="text-xs sm:text-sm font-extrabold text-rose-600 hover:underline">
+                    🔄 1-р үеэс шинээр эхлэх
+                </button>
+                <button onclick="closeStageSelectModal()" class="btn-3d px-5 py-2 rounded-xl bg-slate-800 text-white font-extrabold text-xs sm:text-sm">
+                    Хаах
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Full Sentences (with Checkboxes & Bulk Actions) & Lowercase Word Bank List -->
+    <div id="listModal" class="hidden fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[88dvh] flex flex-col overflow-hidden border-4 border-emerald-400">
+            
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 px-4 sm:px-5 py-3 flex items-center justify-between gap-2 text-white shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-xl sm:text-2xl shrink-0">📖</span>
+                    <div class="min-w-0">
+                        <h2 class="text-base sm:text-xl font-black truncate">1А Анги — Унших материал сонгох</h2>
+                        <p class="text-[11px] sm:text-xs text-emerald-100 font-semibold line-clamp-1">Сонгосон (✓) өгүүлбэрүүд болон тэдгээрийн үгс шаар болж хөөрнө</p>
+                    </div>
+                </div>
+                <button onclick="closeListModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/20 hover:bg-white/30 flex items-center justify-center text-white font-black text-base sm:text-lg transition shrink-0">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Modal Tabs & Bulk Check Controls -->
+            <div class="bg-slate-50 px-3 sm:px-5 pt-2.5 pb-2 border-b border-slate-200 space-y-2 shrink-0">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex gap-1.5 sm:gap-2 w-full sm:w-auto">
+                        <button id="tabSentences" onclick="switchModalTab('sentences')" class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 text-white shadow-sm whitespace-nowrap">
+                            Өгүүлбэрүүд (<span id="sentenceCountBadge">62/104</span>)
+                        </button>
+                        <button id="tabWords" onclick="switchModalTab('words')" class="flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 whitespace-nowrap">
+                            Үгийн сан (<span id="wordCountBadge">0</span>)
+                        </button>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500 hidden md:inline">«Хөөргөх» дарвал тухайн өгүүлбэр/үг шууд хөөрнө</span>
+                </div>
+
+                <!-- Bulk Selection Buttons (shown in Sentences tab) -->
+                <div id="bulkControlsBar" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <button onclick="selectAllSentences(true)" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition">
+                        ☑️ Бүгд
+                    </button>
+                    <button onclick="selectAllSentences(false)" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 transition">
+                        ⬜ Цуцлах
+                    </button>
+                    <button onclick="toggleGroupSelection(1)" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-sky-100 hover:bg-sky-200 text-sky-800 border border-sky-300 transition">
+                        1-р багц
+                    </button>
+                    <button onclick="toggleGroupSelection(2)" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition">
+                        2-р багц
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body (Scrollable List) -->
+            <div id="modalContent" class="p-3 sm:p-5 overflow-y-auto flex-1 space-y-2 bg-slate-50/50">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-4 sm:px-5 py-2.5 sm:py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+                <span id="modalStatusSummary" class="text-[11px] sm:text-sm font-extrabold text-slate-600 truncate"></span>
+                <button onclick="closeListModal()" class="btn-3d px-4 sm:px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs sm:text-sm shrink-0">
+                    Хадгалаад хаах
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA: GROUP 1 (CHECKED BY DEFAULT) & GROUP 2 (UNCHECKED BY DEFAULT)
+        // =========================================================================
+        const GROUP_1_SENTENCES = [
+            "Саам ис.",
+            "Эмээ саам амс.",
+            "Ийм саам амс.",
+            "Амар самар амсаарай.",
+            "Амар аа, самар май.",
+            "Сараа самар амс.",
+            "Ах ийм хар хэрэм хараарай.",
+            "Хар хэрэм сэр сэр.",
+            "Хар хэрэм самар хараарай.",
+            "Хар хэрэм амар, амар.",
+            "Сараа, ир.",
+            "Хэрэм хараарай.",
+            "Их самар.",
+            "Самар мэр.",
+            "Сосор сар хараарай.",
+            "Осор сүү сор, сор.",
+            "Осор оосор хий.",
+            "Оросоо хараарай.",
+            "Ах аа, оосор хий.",
+            "Хараарай, хар оосор.",
+            "Ийм оосор хийх амар.",
+            "Осор оймс хараарай.",
+            "Ийм хар оймс.",
+            "Осор оймс хий.",
+            "Ийм хар хос оймс.",
+            "Амар аа, сэрээрэй.",
+            "Ороо хураа.",
+            "Амар аа, сураарай.",
+            "Осор амраарай.",
+            "Хар муур сэрээрэй.",
+            "Хар муур ирээрэй.",
+            "Хар муур хумсаа хараарай.",
+            "Амар айсуй.",
+            "Амар ус уух уу?",
+            "Май, ус уу.",
+            "Усаа ахиу уу.",
+            "Сараа асар ор.",
+            "Сараа, өрөм амсах уу?",
+            "Хусам амсах уу?",
+            "Өө, өрөм.",
+            "Ийм өрөм.",
+            "Май, өрөм амсаарай.",
+            "Өсөхөө мөр хараарай.",
+            "Хасар өөр мөр хай.",
+            "Ийм мөр хөө.",
+            "Өөр, өөр мөр хөө."
+        ];
+
+        const GROUP_2_SENTENCES = [
+            "Үр хараарай.",
+            "Хар үр.",
+            "Өөр үр хай.",
+            "Хөх үр.",
+            "Сараа үхэр саа.",
+            "Их сүү саа.",
+            "Өрөм хураа.",
+            "Сүү уу.",
+            "Өрөм амс.",
+            "Өсөхөө хүү үхэр хар.",
+            "Үхрээ хураа.",
+            "Өсөхөө хүү үхрээ саа.",
+            "Их сүү саа.",
+            "Өсөхөө хүү суу.",
+            "Сүү уу.",
+            "Өсөхөө сүрхий хүү.",
+            "Ховор ваар.",
+            "Өвөө хар ваар хийв.",
+            "Ийм хар ваар ховор.",
+            "Өвөө өөр хар ваар хийв.",
+            "Ховор ваараа өрөв.",
+            "Хосоо ваар хайв.",
+            "Хар ваар харав.",
+            "Хосоо ховор ваар авав.",
+            "Молор сэрэв.",
+            "Уул руу алхлаа.",
+            "Ой руу орлоо.",
+            "Олс олов.",
+            "Олсоороо оосор хийлээ.",
+            "Орой Молор харив.",
+            "Молор амарлаа.",
+            "Хавар нуурын мөс хайлав.",
+            "Хос хун ирэв.",
+            "Хос хун хөвлөө.",
+            "Наран нуур луу алхав.",
+            "Наран хос хун харав.",
+            "Хос хун хөөрлөө.",
+            "Улирлын сайхан хавар.",
+            "Хаврын улирал эхэлнэ.",
+            "Нар ээнэ.",
+            "Хун халуун орноос ирнэ.",
+            "Хээрийн өвс ихэснэ.",
+            "Хүн мал амарна.",
+            "Хаврын улирал сайхан.",
+            "Намар болно.",
+            "Ой шарлана.",
+            "Шувуу ниснэ.",
+            "Хэрэм харайна.",
+            "Хушны самар унана.",
+            "Хэрэм самар хураана.",
+            "Хэрэм самраар хооллоно.",
+            "Хавар ирлээ.",
+            "Нар ээв.",
+            "Нуурын мөс хайллаа.",
+            "Шувуу ирлээ.",
+            "Өвөө: Номин оо, нуурын шувуу хараарай.",
+            "Өвөө, нуурын ус их үү?",
+            "Нуурын ус их ээ их."
+        ];
+
+        const SENTENCE_ITEMS = [
+            ...GROUP_1_SENTENCES.map((text, i) => ({ id: `g1_${i}`, group: 1, text, checked: true })),
+            ...GROUP_2_SENTENCES.map((text, i) => ({ id: `g2_${i}`, group: 2, text, checked: i < 16 }))
+        ];
+
+        // =========================================================================
+        // 1B. 10 STAGES CONFIGURATION (10 ҮЕИЙН СЭДЭВ)
+        // =========================================================================
+        const TOTAL_STAGES = 10;
+        const BALLOONS_PER_STAGE = 5;
+
+        const STAGE_CONFIGS = [
+            { num: 1, name: "Монгол тал нутаг", shortName: "Монгол тал", emoji: "🏔️", color: "#059669" },
+            { num: 2, name: "Солонготой цэцэгт хөндий", shortName: "Цэцэгт хөндий", emoji: "🌈", color: "#ec4899" },
+            { num: 3, name: "Ойн амьтдын хотхон", shortName: "Ойн хотхон", emoji: "🦊", color: "#16a34a" },
+            { num: 4, name: "Далайн эрэг ба халим", shortName: "Далайн эрэг", emoji: "🐳", color: "#0284c7" },
+            { num: 5, name: "Сансрын аялал", shortName: "Сансрын аялал", emoji: "🚀", color: "#6366f1" },
+            { num: 6, name: "Амттаны үлгэрийн орон", shortName: "Амттаны орон", emoji: "🍭", color: "#db2777" },
+            { num: 7, name: "Үлэг гүрвэлийн хөндий", shortName: "Үлэг гүрвэл", emoji: "🦕", color: "#65a30d" },
+            { num: 8, name: "Өвлийн цасан хотхон", shortName: "Цасан хотхон", emoji: "⛄", color: "#0ea5e9" },
+            { num: 9, name: "Хөгжилтэй ферм", shortName: "Хөгжилтэй ферм", emoji: "🚜", color: "#ea580c" },
+            { num: 10, name: "Баярын цайз ба салют", shortName: "Баярын цайз", emoji: "🏰", color: "#9333ea" }
+        ];
+
+        let currentStage = 1;
+        let stageProgress = 0; // 0 to BALLOONS_PER_STAGE
+        let completedStages = new Set();
+        let isModalBlocking = false;
+
+        let ACTIVE_WORD_BANK = [];
+        let wordPool = [];
+        let sentencePool = [];
+
+        function rebuildActiveVocabulary(resetPools = true) {
+            try {
+                const checkedSentences = SENTENCE_ITEMS.filter(item => item.checked).map(item => item.text);
+                const wordSet = new Set();
+
+                checkedSentences.forEach(sentence => {
+                    const tokens = sentence
+                        .replace(/[.,?!;:"'()—–-]/g, ' ')
+                        .split(/\s+/)
+                        .map(w => w.trim().toLocaleLowerCase('mn-MN'))
+                        .filter(w => w.length > 0);
+                    tokens.forEach(w => wordSet.add(w));
+                });
+
+                ACTIVE_WORD_BANK = Array.from(wordSet);
+
+                const activeCountEl = document.getElementById('activeCountTop');
+                if (activeCountEl) activeCountEl.textContent = `${checkedSentences.length}/${SENTENCE_ITEMS.length}`;
+
+                const sBadge = document.getElementById('sentenceCountBadge');
+                if (sBadge) sBadge.textContent = `${checkedSentences.length}/${SENTENCE_ITEMS.length}`;
+
+                const wBadge = document.getElementById('wordCountBadge');
+                if (wBadge) wBadge.textContent = ACTIVE_WORD_BANK.length;
+
+                const summaryEl = document.getElementById('modalStatusSummary');
+                if (summaryEl) {
+                    summaryEl.textContent = `Сонгосон: ${checkedSentences.length} өгүүлбэр • ${ACTIVE_WORD_BANK.length} ялгаатай үг`;
+                }
+
+                if (resetPools) {
+                    wordPool = [];
+                    sentencePool = [];
+                }
+            } catch (err) {
+                console.error('Error rebuilding vocabulary:', err);
+            }
+        }
+
+        function getNextRandomWord() {
+            if (ACTIVE_WORD_BANK.length === 0) return "өгүүлбэр сонгоно уу";
+            if (wordPool.length === 0) {
+                wordPool = [...ACTIVE_WORD_BANK].sort(() => Math.random() - 0.5);
+            }
+            return wordPool.pop();
+        }
+
+        function getNextRandomSentence() {
+            const checkedList = SENTENCE_ITEMS.filter(item => item.checked).map(item => item.text);
+            if (checkedList.length === 0) return "Өгүүлбэрүүд товч дарж сонгоно уу!";
+            if (sentencePool.length === 0) {
+                sentencePool = [...checkedList].sort(() => Math.random() - 0.5);
+            }
+            return sentencePool.pop();
+        }
+
+        // =========================================================================
+        // 2. WEB AUDIO API SOUND EFFECTS (Pop + Happy Chime + Stage Fanfare)
+        // =========================================================================
+        let audioCtx = null;
+        let isMuted = false;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playPopSound() {
+            if (isMuted) return;
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(75, now + 0.09);
+
+                gain.gain.setValueAtTime(0.42, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+
+                const chime = audioCtx.createOscillator();
+                const chimeGain = audioCtx.createGain();
+                chime.type = 'sine';
+                chime.frequency.setValueAtTime(587.33, now + 0.05);
+                chime.frequency.setValueAtTime(880, now + 0.13);
+
+                chimeGain.gain.setValueAtTime(0.2, now + 0.05);
+                chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+                chime.connect(chimeGain);
+                chimeGain.connect(audioCtx.destination);
+                chime.start(now + 0.05);
+                chime.stop(now + 0.34);
+            } catch (e) {}
+        }
+
+        function playFanfareSound(isGrandVictory = false) {
+            if (isMuted) return;
+            try {
+                ensureAudio();
+                const now = audioCtx.currentTime;
+                const notes = isGrandVictory
+                    ? [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
+                    : [523.25, 659.25, 783.99, 1046.50];
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    const start = now + idx * 0.12;
+                    const dur = idx === notes.length - 1 ? 0.45 : 0.16;
+
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.26, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(start);
+                    osc.stop(start + dur);
+                });
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            isMuted = !isMuted;
+            document.getElementById('soundBtn').textContent = isMuted ? '🔇' : '🔊';
+        }
+
+        // =========================================================================
+        // 3. CANVAS SETUP & GAME STATE
+        // =========================================================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        let gameMode = 'mixed'; // 'word' | 'sentence' | 'mixed'
+        let baseSpeedMultiplier = 0.85;
+        let isPaused = false;
+        let score = 0;
+
+        let balloons = [];
+        let particles = [];
+        let floatingTexts = [];
+        let fireworks = [];
+        let lastTime = 0;
+
+        const BALLOON_PALETTES = [
+            { main: '#dc2626', light: '#ef4444', dark: '#991b1b', text: '#ffffff' },
+            { main: '#ea580c', light: '#f97316', dark: '#9a3412', text: '#ffffff' },
+            { main: '#059669', light: '#10b981', dark: '#065f46', text: '#ffffff' },
+            { main: '#0284c7', light: '#0ea5e9', dark: '#075985', text: '#ffffff' },
+            { main: '#0d9488', light: '#14b8a6', dark: '#115e59', text: '#ffffff' },
+            { main: '#7c3aed', light: '#8b5cf6', dark: '#5b21b6', text: '#ffffff' },
+            { main: '#db2777', light: '#ec4899', dark: '#9d174d', text: '#ffffff' }
+        ];
+
+        const clouds = [
+            { x: width * 0.12, y: height * 0.16, scale: 1.0, speed: 0.16 },
+            { x: width * 0.48, y: height * 0.13, scale: 0.8, speed: 0.11 },
+            { x: width * 0.82, y: height * 0.21, scale: 1.15, speed: 0.19 }
+        ];
+
+        const sheepList = [
+            { rx: 0.72, ry: 0.73, scale: 0.85, dir: 1, phase: 0 },
+            { rx: 0.77, ry: 0.76, scale: 0.75, dir: -1, phase: 1.2 },
+            { rx: 0.83, ry: 0.72, scale: 0.9, dir: 1, phase: 2.5 },
+            { rx: 0.67, ry: 0.78, scale: 0.7, dir: 1, phase: 3.1 },
+            { rx: 0.88, ry: 0.77, scale: 0.8, dir: -1, phase: 0.7 }
+        ];
+
+        const distantBirds = [
+            { rx: 0.25, ry: 0.25, speed: 0.35, phase: 0 },
+            { rx: 0.29, ry: 0.23, speed: 0.35, phase: 0.8 },
+            { rx: 0.32, ry: 0.26, speed: 0.35, phase: 1.5 }
+        ];
+
+        // Stars for Space Stage (Stage 5) & Fireworks Stage (Stage 10)
+        const spaceStars = Array.from({ length: 55 }, () => ({
+            rx: Math.random(),
+            ry: Math.random() * 0.85,
+            size: 1.2 + Math.random() * 2.5,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        // Snowflakes for Winter Stage (Stage 8)
+        const snowflakes = Array.from({ length: 48 }, () => ({
+            rx: Math.random(),
+            ry: Math.random(),
+            r: 2 + Math.random() * 3.5,
+            speed: 0.06 + Math.random() * 0.08,
+            drift: Math.random() * Math.PI * 2
+        }));
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function getEffectiveSpeed() {
+            // Slight gentle speed increase per stage (+4% per stage) so 1st graders feel progression without frustration
+            const stageBonus = 1 + (currentStage - 1) * 0.04;
+            return baseSpeedMultiplier * stageBonus;
+        }
+
+        // =========================================================================
+        // 4. STAGE UI & PROGRESSION LOGIC
+        // =========================================================================
+        function updateStageHUD() {
+            const cfg = STAGE_CONFIGS[currentStage - 1] || STAGE_CONFIGS[0];
+            document.getElementById('stageNumberDisplay').textContent = `${currentStage} / ${TOTAL_STAGES}`;
+            document.getElementById('stageStepText').textContent = `${stageProgress}/${BALLOONS_PER_STAGE}`;
+            document.getElementById('stageThemeBadge').textContent = `${currentStage}. ${cfg.name}`;
+            document.getElementById('mobileThemeLabel').textContent = `${currentStage}. ${cfg.shortName}`;
+
+            const starsContainer = document.getElementById('stageStarsContainer');
+            starsContainer.innerHTML = '';
+            for (let i = 0; i < BALLOONS_PER_STAGE; i++) {
+                const filled = i < stageProgress;
+                const span = document.createElement('span');
+                span.className = `text-xs sm:text-sm transition-transform duration-200 ${filled ? 'scale-110 opacity-100' : 'opacity-30 grayscale'}`;
+                span.textContent = '⭐';
+                starsContainer.appendChild(span);
+            }
+        }
+
+        function handleBalloonPoppedProgression() {
+            stageProgress++;
+            updateStageHUD();
+
+            if (stageProgress >= BALLOONS_PER_STAGE) {
+                completedStages.add(currentStage);
+
+                if (currentStage < TOTAL_STAGES) {
+                    const nextStage = currentStage + 1;
+                    const nextCfg = STAGE_CONFIGS[nextStage - 1];
+                    isModalBlocking = true;
+                    playFanfareSound(false);
+
+                    document.getElementById('stageUpBadgeText').textContent = `${nextStage}-Р ҮЕ`;
+                    document.getElementById('stageUpEmoji').textContent = nextCfg.emoji;
+                    document.getElementById('stageUpTitle').textContent = `Баяр хүргэе! ${currentStage}-р үеийг давлаа!`;
+                    document.getElementById('stageUpSubtitle').textContent = `${nextStage}-р үе: «${nextCfg.name}» руу орлоо!`;
+                    document.getElementById('stageUpBanner').classList.remove('hidden');
+
+                    // Burst celebratory confetti across the screen
+                    for (let k = 0; k < 4; k++) {
+                        spawnConfettiBurst(width * (0.2 + k * 0.2), height * 0.45);
+                    }
+                } else {
+                    // Completed Stage 10!
+                    isModalBlocking = true;
+                    playFanfareSound(true);
+                    document.getElementById('victoryTotalScore').textContent = score;
+                    document.getElementById('victoryModal').classList.remove('hidden');
+
+                    for (let k = 0; k < 6; k++) {
+                        spawnConfettiBurst(width * (0.15 + k * 0.14), height * 0.4);
+                    }
+                }
+            }
+        }
+
+        function continueToNextStage() {
+            document.getElementById('stageUpBanner').classList.add('hidden');
+            if (currentStage < TOTAL_STAGES) {
+                currentStage++;
+            }
+            stageProgress = 0;
+            isModalBlocking = false;
+            updateStageHUD();
+            balloons = [createBalloon()];
+        }
+
+        function selectSpecificStage(stageNum) {
+            currentStage = Math.max(1, Math.min(TOTAL_STAGES, stageNum));
+            stageProgress = 0;
+            isModalBlocking = false;
+            document.getElementById('stageUpBanner').classList.add('hidden');
+            document.getElementById('victoryModal').classList.add('hidden');
+            updateStageHUD();
+            balloons = [createBalloon()];
+        }
+
+        function restartWholeGame() {
+            score = 0;
+            currentStage = 1;
+            stageProgress = 0;
+            completedStages.clear();
+            isModalBlocking = false;
+            document.getElementById('scoreDisplay').textContent = '0';
+            document.getElementById('stageUpBanner').classList.add('hidden');
+            document.getElementById('victoryModal').classList.add('hidden');
+            updateStageHUD();
+            balloons = [createBalloon()];
+        }
+
+        function openStageSelectModal() {
+            const container = document.getElementById('stageGridContainer');
+            container.innerHTML = '';
+
+            STAGE_CONFIGS.forEach(cfg => {
+                const isCurrent = cfg.num === currentStage;
+                const isDone = completedStages.has(cfg.num);
+
+                const btn = document.createElement('button');
+                btn.className = `p-3 rounded-2xl border-2 text-left flex items-center justify-between gap-2 transition shadow-xs ${
+                    isCurrent
+                        ? 'bg-amber-50 border-amber-500 ring-2 ring-amber-300'
+                        : isDone
+                            ? 'bg-emerald-50 border-emerald-300 hover:bg-emerald-100'
+                            : 'bg-white border-slate-200 hover:border-sky-400 hover:bg-sky-50'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl sm:text-3xl shrink-0">${cfg.emoji}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-black uppercase text-slate-500">${cfg.num}-р үе</div>
+                            <div class="text-sm font-extrabold text-slate-800 truncate">${cfg.name}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-black px-2 py-1 rounded-lg shrink-0 ${
+                        isCurrent
+                            ? 'bg-amber-500 text-white'
+                            : isDone
+                                ? 'bg-emerald-500 text-white'
+                                : 'bg-slate-100 text-slate-600'
+                    }">
+                        ${isCurrent ? 'Одоо' : isDone ? '✓ Давсан' : 'Сонгох'}
+                    </span>
+                `;
+                btn.onclick = () => {
+                    selectSpecificStage(cfg.num);
+                    closeStageSelectModal();
+                };
+                container.appendChild(btn);
+            });
+
+            document.getElementById('stageSelectModal').classList.remove('hidden');
+        }
+
+        function closeStageSelectModal() {
+            document.getElementById('stageSelectModal').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 5. BALLOON CREATION, UPDATING & DRAWING
+        // =========================================================================
+        function createBalloon(forcedType = null, forcedText = null) {
+            let type = forcedType;
+            if (!type) {
+                if (gameMode === 'mixed') {
+                    type = Math.random() < 0.5 ? 'round' : 'curved';
+                } else {
+                    type = gameMode === 'word' ? 'round' : 'curved';
+                }
+            }
+
+            const text = forcedText || (type === 'round' ? getNextRandomWord() : getNextRandomSentence());
+            const palette = BALLOON_PALETTES[Math.floor(Math.random() * BALLOON_PALETTES.length)];
+            const isMobile = width < 640;
+
+            let fontSize = type === 'round'
+                ? Math.min(44, Math.max(28, width * 0.042))
+                : Math.min(34, Math.max(17, width * 0.028));
+
+            ctx.font = `900 ${fontSize}px 'Nunito', sans-serif`;
+            let textWidth = ctx.measureText(text).width;
+
+            if (type === 'round') {
+                const rx = Math.min(width * 0.44, Math.max(isMobile ? 84 : 76, textWidth * 0.5 + 36));
+                const ry = Math.max(isMobile ? 96 : 90, rx * 1.12);
+                const margin = rx + 14;
+                const x = margin + Math.random() * Math.max(12, width - margin * 2);
+
+                return {
+                    type: 'round',
+                    text,
+                    palette,
+                    fontSize,
+                    x,
+                    y: height + ry + 30,
+                    rx,
+                    ry,
+                    wobblePhase: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 1.4 + Math.random() * 0.8,
+                    swayAmp: isMobile ? 10 + Math.random() * 8 : 16 + Math.random() * 14,
+                    popped: false
+                };
+            } else {
+                const maxCurveSpan = isMobile ? width * 0.92 : width * 0.88;
+                const targetSpan = textWidth + (isMobile ? 82 : 105);
+                if (targetSpan > maxCurveSpan) {
+                    const scaleDown = Math.max(0.68, maxCurveSpan / targetSpan);
+                    fontSize = Math.max(14, Math.floor(fontSize * scaleDown));
+                    ctx.font = `900 ${fontSize}px 'Nunito', sans-serif`;
+                    textWidth = ctx.measureText(text).width;
+                }
+
+                const curveSpan = Math.min(maxCurveSpan, Math.max(isMobile ? 220 : 250, textWidth + (isMobile ? 76 : 105)));
+                const tubeRadius = Math.max(isMobile ? 38 : 36, fontSize * 1.5);
+                const margin = curveSpan * 0.5 + 12;
+                const x = margin + Math.random() * Math.max(8, width - margin * 2);
+
+                return {
+                    type: 'curved',
+                    text,
+                    palette,
+                    fontSize,
+                    x,
+                    y: height + tubeRadius + 75,
+                    curveSpan,
+                    tubeRadius,
+                    archHeight: isMobile ? 28 : 36,
+                    wobblePhase: Math.random() * Math.PI * 2,
+                    wobbleSpeed: 1.2 + Math.random() * 0.6,
+                    swayAmp: isMobile ? 8 + Math.random() * 6 : 12 + Math.random() * 10,
+                    popped: false
+                };
+            }
+        }
+
+        function drawRoundBalloon(b) {
+            const { x, y, rx, ry, palette, text, fontSize } = b;
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.moveTo(x, y + ry + 8);
+            const stringWave = Math.sin(b.wobblePhase * 1.5) * 10;
+            ctx.bezierCurveTo(
+                x + stringWave, y + ry + 45,
+                x - stringWave, y + ry + 85,
+                x + stringWave * 0.5, y + ry + 125
+            );
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = palette.dark;
+            ctx.beginPath();
+            ctx.moveTo(x - 8, y + ry + 10);
+            ctx.lineTo(x + 8, y + ry + 10);
+            ctx.lineTo(x, y + ry - 2);
+            ctx.closePath();
+            ctx.fill();
+
+            const grad = ctx.createRadialGradient(
+                x - rx * 0.32, y - ry * 0.32, rx * 0.12,
+                x, y, Math.max(rx, ry)
+            );
+            grad.addColorStop(0, palette.light);
+            grad.addColorStop(0.55, palette.main);
+            grad.addColorStop(1, palette.dark);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(x - rx * 0.56, y - ry * 0.42, rx * 0.11, ry * 0.22, -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = `900 ${fontSize}px 'Nunito', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.strokeText(text, x, y);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(text, x, y);
+
+            ctx.restore();
+        }
+
+        function drawCurvedBalloon(b) {
+            const { x, y, curveSpan, tubeRadius, archHeight, palette, text, fontSize } = b;
+            const halfSpan = curveSpan * 0.5;
+
+            ctx.save();
+
+            const p0 = { x: x - halfSpan, y: y + archHeight * 0.55 };
+            const p1 = { x: x, y: y - archHeight * 0.85 };
+            const p2 = { x: x + halfSpan, y: y + archHeight * 0.55 };
+
+            const wave = Math.sin(b.wobblePhase * 1.4) * 8;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.lineWidth = 2.4;
+
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y + tubeRadius * 0.6);
+            ctx.quadraticCurveTo(p0.x + wave, p0.y + tubeRadius + 45, p0.x - wave * 0.5, p0.y + tubeRadius + 95);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(p2.x, p2.y + tubeRadius * 0.6);
+            ctx.quadraticCurveTo(p2.x - wave, p2.y + tubeRadius + 45, p2.x + wave * 0.5, p2.y + tubeRadius + 95);
+            ctx.stroke();
+
+            ctx.fillStyle = palette.dark;
+            ctx.beginPath();
+            ctx.arc(p0.x - tubeRadius * 0.85, p0.y + 4, 8, 0, Math.PI * 2);
+            ctx.arc(p2.x + tubeRadius * 0.85, p2.y + 4, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+            ctx.lineWidth = tubeRadius * 2;
+            ctx.strokeStyle = palette.dark;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+            ctx.lineWidth = tubeRadius * 1.88;
+            ctx.strokeStyle = palette.main;
+            ctx.stroke();
+
+            drawTextAlongQuadraticCurve(ctx, text, p0, p1, p2, fontSize);
+
+            ctx.restore();
+        }
+
+        function drawTextAlongQuadraticCurve(ctx, text, p0, p1, p2, fontSize) {
+            ctx.font = `900 ${fontSize}px 'Nunito', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const chars = Array.from(text);
+            const charWidths = chars.map(ch => ctx.measureText(ch).width);
+            const totalTextWidth = charWidths.reduce((a, b) => a + b, 0);
+
+            const chordLength = Math.hypot(p2.x - p0.x, p2.y - p0.y);
+            const startRatio = Math.max(0.06, 0.5 - (totalTextWidth / chordLength) * 0.5);
+            const usableRatio = Math.min(0.88, totalTextWidth / chordLength);
+
+            let currentRatio = startRatio;
+
+            chars.forEach((ch, idx) => {
+                const charShare = (charWidths[idx] / totalTextWidth) * usableRatio;
+                const t = currentRatio + charShare * 0.5;
+                currentRatio += charShare;
+
+                const invT = 1 - t;
+                const bx = invT * invT * p0.x + 2 * invT * t * p1.x + t * t * p2.x;
+                const by = invT * invT * p0.y + 2 * invT * t * p1.y + t * t * p2.y;
+
+                const dx = 2 * invT * (p1.x - p0.x) + 2 * t * (p2.x - p1.x);
+                const dy = 2 * invT * (p1.y - p0.y) + 2 * t * (p2.y - p1.y);
+                const angle = Math.atan2(dy, dx);
+
+                ctx.save();
+                ctx.translate(bx, by);
+                ctx.rotate(angle);
+                ctx.lineJoin = 'round';
+
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+                ctx.strokeText(ch, 0, 0);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(ch, 0, 0);
+                ctx.restore();
+            });
+        }
+
+        // =========================================================================
+        // 6. PROMINENT "1А" CLASS EMBLEM ON CANVAS + 10 STAGE BACKGROUNDS
+        // =========================================================================
+        function draw1AClassCrest(time, isDarkSky = false) {
+            ctx.save();
+            // Positioned cleanly below the top control bar on the left side so it never collides with UI
+            const isMobile = width < 640;
+            const topOffset = isMobile ? 164 : 114;
+            const x = isMobile ? 46 : Math.max(54, width * 0.085);
+            const y = topOffset + Math.sin(time * 0.0022) * 2.5;
+            const scale = isMobile ? 0.68 : 0.95;
+
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Soft glowing aura behind the 1A crest
+            const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 56);
+            glow.addColorStop(0, isDarkSky ? 'rgba(253, 224, 71, 0.45)' : 'rgba(255, 255, 255, 0.75)');
+            glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 56, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cute festive pennant / shield badge for "1А"
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(-38, -32, 76, 64, 18);
+            ctx.fill();
+
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+
+            // Inner colorful gradient circle
+            const innerGrad = ctx.createLinearGradient(-30, -24, 30, 24);
+            innerGrad.addColorStop(0, '#fb7185');
+            innerGrad.addColorStop(0.5, '#f59e0b');
+            innerGrad.addColorStop(1, '#38bdf8');
+            ctx.fillStyle = innerGrad;
+            ctx.beginPath();
+            ctx.roundRect(-32, -26, 64, 52, 13);
+            ctx.fill();
+
+            // Little crown / star on top of badge
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(-14, -32);
+            ctx.lineTo(-8, -43);
+            ctx.lineTo(0, -35);
+            ctx.lineTo(8, -43);
+            ctx.lineTo(14, -32);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Bold "1А" text
+            ctx.font = "900 30px 'Nunito', sans-serif";
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.strokeText('1А', 0, -2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('1А', 0, -2);
+
+            // Subtitle "АНГИ"
+            ctx.font = "900 10px 'Nunito', sans-serif";
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText('АНГИ', 0, 17);
+
+            ctx.restore();
+        }
+
+        function drawStageBackground(time) {
+            switch (currentStage) {
+                case 1:
+                    drawStage1_MongolianSteppe(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 2:
+                    drawStage2_RainbowMeadow(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 3:
+                    drawStage3_ForestWoodland(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 4:
+                    drawStage4_OceanBeach(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 5:
+                    drawStage5_OuterSpace(time);
+                    draw1AClassCrest(time, true);
+                    break;
+                case 6:
+                    drawStage6_Candyland(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 7:
+                    drawStage7_DinosaurValley(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 8:
+                    drawStage8_WinterWonderland(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 9:
+                    drawStage9_HappyFarm(time);
+                    draw1AClassCrest(time, false);
+                    break;
+                case 10:
+                    drawStage10_CelebrationCastle(time);
+                    draw1AClassCrest(time, true);
+                    break;
+                default:
+                    drawStage1_MongolianSteppe(time);
+                    draw1AClassCrest(time, false);
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 1: МОНГОЛ ТАЛ НУТАГ (Enhanced Mongolian Steppe)
+        // -------------------------------------------------------------------------
+        function drawStage1_MongolianSteppe(time) {
+            const horizonY = height * 0.58;
+
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            skyGrad.addColorStop(0, '#5ba4cf');
+            skyGrad.addColorStop(0.52, '#a7d3ec');
+            skyGrad.addColorStop(0.88, '#dcecf5');
+            skyGrad.addColorStop(1, '#f3ebd8');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, horizonY + 12);
+
+            drawSmilingSun(width * 0.87, height * 0.16, 26, time);
+
+            clouds.forEach(c => {
+                if (!isPaused && !isModalBlocking) {
+                    c.x += c.speed * 0.7;
+                    if (c.x - 150 > width) c.x = -150;
+                }
+                drawCloud(c.x, c.y, c.scale);
+            });
+
+            distantBirds.forEach(bird => {
+                if (!isPaused && !isModalBlocking) {
+                    bird.rx += 0.0002;
+                    if (bird.rx > 1.06) bird.rx = -0.06;
+                }
+                const bx = width * bird.rx;
+                const by = height * bird.ry + Math.sin(time * 0.0025 + bird.phase) * 4;
+                const wing = Math.sin(time * 0.0065 + bird.phase) * 3.5;
+                ctx.strokeStyle = 'rgba(55, 78, 104, 0.45)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(bx - 6, by - wing);
+                ctx.quadraticCurveTo(bx - 3, by - 3, bx, by);
+                ctx.quadraticCurveTo(bx + 3, by - 3, bx + 6, by - wing);
+                ctx.stroke();
+            });
+
+            // Far mountains
+            const farMtnGrad = ctx.createLinearGradient(0, horizonY - height * 0.25, 0, horizonY);
+            farMtnGrad.addColorStop(0, '#7c98b3');
+            farMtnGrad.addColorStop(1, '#b5cadc');
+            ctx.fillStyle = farMtnGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY);
+            ctx.lineTo(0, horizonY - height * 0.12);
+            ctx.quadraticCurveTo(width * 0.09, horizonY - height * 0.21, width * 0.19, horizonY - height * 0.14);
+            ctx.quadraticCurveTo(width * 0.31, horizonY - height * 0.24, width * 0.44, horizonY - height * 0.13);
+            ctx.quadraticCurveTo(width * 0.60, horizonY - height * 0.22, width * 0.76, horizonY - height * 0.14);
+            ctx.quadraticCurveTo(width * 0.90, horizonY - height * 0.19, width, horizonY - height * 0.12);
+            ctx.lineTo(width, horizonY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+            drawNaturalSnowPatch(width * 0.10, horizonY - height * 0.185, 26, 7);
+            drawNaturalSnowPatch(width * 0.32, horizonY - height * 0.205, 34, 8);
+            drawNaturalSnowPatch(width * 0.61, horizonY - height * 0.185, 28, 7);
+
+            // Near hills
+            const nearMtnGrad = ctx.createLinearGradient(0, horizonY - height * 0.14, 0, horizonY + 8);
+            nearMtnGrad.addColorStop(0, '#77988b');
+            nearMtnGrad.addColorStop(1, '#9ab596');
+            ctx.fillStyle = nearMtnGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY + 4);
+            ctx.quadraticCurveTo(width * 0.16, horizonY - height * 0.12, width * 0.36, horizonY - height * 0.05);
+            ctx.quadraticCurveTo(width * 0.58, horizonY - height * 0.13, width * 0.82, horizonY - height * 0.06);
+            ctx.quadraticCurveTo(width * 0.92, horizonY - height * 0.09, width, horizonY - height * 0.05);
+            ctx.lineTo(width, horizonY + 8);
+            ctx.closePath();
+            ctx.fill();
+
+            drawDistantForest(width * 0.43, horizonY - height * 0.02, 7, 0.75);
+            drawDistantForest(width * 0.69, horizonY - height * 0.035, 8, 0.8);
+
+            // Green Steppe
+            const steppeGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+            steppeGrad.addColorStop(0, '#9fc478');
+            steppeGrad.addColorStop(0.38, '#88b362');
+            steppeGrad.addColorStop(0.75, '#729e4f');
+            steppeGrad.addColorStop(1, '#5b833c');
+            ctx.fillStyle = steppeGrad;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            drawSteppeLakeAndRiver(horizonY, time);
+
+            const gerX = Math.max(95, width * 0.21);
+            const gerY = horizonY + height * 0.155;
+            const gerScale = Math.max(0.65, Math.min(1.12, width / 1120));
+            drawSmoke(gerX, gerY - 62 * gerScale, time);
+            drawMongolianGer(gerX, gerY, gerScale);
+
+            drawHorseAndHitchingPost(gerX + 122 * gerScale, gerY + 12 * gerScale, gerScale * 0.9);
+
+            sheepList.forEach(s => {
+                drawSheep(width * s.rx, height * s.ry, s.scale * gerScale * 0.92, s.dir, time + s.phase);
+            });
+
+            drawForegroundFlowers(time);
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 2: СОЛОНГОТОЙ ЦЭЦЭГТ ХӨНДИЙ (Rainbow Flower Meadow & Butterflies)
+        // -------------------------------------------------------------------------
+        function drawStage2_RainbowMeadow(time) {
+            const horizonY = height * 0.60;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#38bdf8');
+            sky.addColorStop(0.65, '#bae6fd');
+            sky.addColorStop(1, '#fef9c3');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            // Big Vibrant Rainbow Arch
+            const rbX = width * 0.54;
+            const rbY = horizonY + 15;
+            const rbBaseR = Math.min(width * 0.42, height * 0.44);
+            const rbColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6'];
+            rbColors.forEach((col, i) => {
+                ctx.beginPath();
+                ctx.arc(rbX, rbY, rbBaseR - i * 11, Math.PI, 0, false);
+                ctx.lineWidth = 11.5;
+                ctx.strokeStyle = col;
+                ctx.globalAlpha = 0.72;
+                ctx.stroke();
+            });
+            ctx.globalAlpha = 1;
+
+            drawSmilingSun(width * 0.86, height * 0.17, 28, time);
+            drawCloud(width * 0.25, height * 0.19, 0.95);
+            drawCloud(width * 0.68, height * 0.15, 0.85);
+
+            // Rolling Pastel Green Hills
+            ctx.fillStyle = '#86efac';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY + 10);
+            ctx.quadraticCurveTo(width * 0.28, horizonY - height * 0.08, width * 0.55, horizonY + 12);
+            ctx.quadraticCurveTo(width * 0.80, horizonY - height * 0.07, width, horizonY + 10);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            const meadowGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+            meadowGrad.addColorStop(0, '#4ade80');
+            meadowGrad.addColorStop(1, '#16a34a');
+            ctx.fillStyle = meadowGrad;
+            ctx.fillRect(0, horizonY + 18, width, height - horizonY);
+
+            // Giant cheerful flowers
+            const flowerColors = ['#fb7185', '#facc15', '#c084fc', '#fb923c', '#38bdf8', '#f472b6'];
+            for (let i = 0; i < 14; i++) {
+                const fx = width * (0.06 + (i * 0.068));
+                const fy = horizonY + 35 + ((i * 37) % (height * 0.26));
+                const sway = Math.sin(time * 0.0025 + i) * 4;
+                const col = flowerColors[i % flowerColors.length];
+
+                ctx.strokeStyle = '#15803d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(fx, fy + 24);
+                ctx.quadraticCurveTo(fx + sway * 0.5, fy + 10, fx + sway, fy);
+                ctx.stroke();
+
+                // Petals
+                ctx.fillStyle = col;
+                for (let p = 0; p < 5; p++) {
+                    const ang = (p * Math.PI * 2) / 5 + time * 0.0005;
+                    ctx.beginPath();
+                    ctx.arc(fx + sway + Math.cos(ang) * 7, fy + Math.sin(ang) * 7, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(fx + sway, fy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Fluttering Butterflies
+            for (let b = 0; b < 4; b++) {
+                const bx = width * (0.22 + b * 0.19) + Math.sin(time * 0.0015 + b * 2) * 28;
+                const by = horizonY - 25 + Math.cos(time * 0.002 + b) * 18;
+                const flap = Math.abs(Math.sin(time * 0.012 + b)) * 8 + 3;
+                ctx.save();
+                ctx.translate(bx, by);
+                ctx.fillStyle = b % 2 === 0 ? '#f43f5e' : '#eab308';
+                ctx.beginPath();
+                ctx.ellipse(-flap * 0.6, -3, flap, 6, -0.3, 0, Math.PI * 2);
+                ctx.ellipse(flap * 0.6, -3, flap, 6, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(-1.5, -7, 3, 14);
+                ctx.restore();
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 3: ОЙН АМЬТДЫН ХОТХОН (Cute Forest Woodland)
+        // -------------------------------------------------------------------------
+        function drawStage3_ForestWoodland(time) {
+            const horizonY = height * 0.62;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#7dd3fc');
+            sky.addColorStop(1, '#dcfce7');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            drawSmilingSun(width * 0.85, height * 0.16, 24, time);
+            drawCloud(width * 0.35, height * 0.16, 0.9);
+
+            // Forest floor
+            const floorGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+            floorGrad.addColorStop(0, '#65a30d');
+            floorGrad.addColorStop(1, '#3f6212');
+            ctx.fillStyle = floorGrad;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            // Layered Pine Trees
+            const treeSpots = [0.06, 0.16, 0.28, 0.42, 0.58, 0.72, 0.84, 0.94];
+            treeSpots.forEach((rx, idx) => {
+                const tx = width * rx;
+                const ty = horizonY + (idx % 2) * 14;
+                const sc = 0.85 + (idx % 3) * 0.2;
+                drawPineTree(tx, ty, sc);
+            });
+
+            // Cute Red-Cap Mushrooms
+            [0.22, 0.49, 0.78].forEach((rx, idx) => {
+                const mx = width * rx;
+                const my = horizonY + height * 0.16 + idx * 12;
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(mx - 5, my - 12, 10, 14);
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(mx, my - 12, 15, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(mx - 6, my - 17, 2.5, 0, Math.PI * 2);
+                ctx.arc(mx + 5, my - 16, 3, 0, Math.PI * 2);
+                ctx.arc(mx, my - 22, 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Cute Forest Bunny & Fox
+            drawCuteBunny(width * 0.34, horizonY + height * 0.15, time);
+            drawCuteFox(width * 0.65, horizonY + height * 0.14, time);
+        }
+
+        function drawPineTree(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(-7, -15, 14, 22);
+
+            const greens = ['#15803d', '#16a34a', '#22c55e'];
+            for (let i = 0; i < 3; i++) {
+                ctx.fillStyle = greens[i];
+                ctx.beginPath();
+                ctx.moveTo(0, -95 + i * 22);
+                ctx.lineTo(-34 + i * 5, -45 + i * 20);
+                ctx.lineTo(34 - i * 5, -45 + i * 20);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawCuteBunny(x, y, time) {
+            ctx.save();
+            const hop = Math.abs(Math.sin(time * 0.003)) * 5;
+            ctx.translate(x, y - hop);
+            ctx.fillStyle = '#ffffff';
+            // Ears
+            ctx.beginPath();
+            ctx.ellipse(-5, -26, 4, 13, -0.15, 0, Math.PI * 2);
+            ctx.ellipse(5, -26, 4, 13, 0.15, 0, Math.PI * 2);
+            ctx.fill();
+            // Body & Head
+            ctx.beginPath();
+            ctx.arc(0, 4, 14, 0, Math.PI * 2);
+            ctx.arc(0, -11, 11, 0, Math.PI * 2);
+            ctx.fill();
+            // Eyes & Pink Nose
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(-4, -12, 1.8, 0, Math.PI * 2);
+            ctx.arc(4, -12, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fb7185';
+            ctx.beginPath();
+            ctx.arc(0, -9, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCuteFox(x, y, time) {
+            ctx.save();
+            ctx.translate(x, y);
+            // Tail
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath();
+            ctx.ellipse(-18, 4, 14, 7, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+            // Body & Head
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 15, 11, 0, 0, Math.PI * 2);
+            ctx.arc(10, -10, 11, 0, Math.PI * 2);
+            ctx.fill();
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(4, -18); ctx.lineTo(2, -28); ctx.lineTo(10, -20);
+            ctx.moveTo(13, -18); ctx.lineTo(18, -28); ctx.lineTo(19, -18);
+            ctx.fill();
+            // White cheeks
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(12, -8, 6, 0, Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath();
+            ctx.arc(14, -10, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 4: ДАЛАЙН ЭРЭГ БА ХАЛИМ (Sunny Ocean Beach & Whale)
+        // -------------------------------------------------------------------------
+        function drawStage4_OceanBeach(time) {
+            const seaTopY = height * 0.48;
+            const beachTopY = height * 0.74;
+
+            // Sunny Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, seaTopY);
+            sky.addColorStop(0, '#0284c7');
+            sky.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, seaTopY + 5);
+
+            drawSmilingSun(width * 0.86, height * 0.16, 28, time);
+            drawCloud(width * 0.28, height * 0.16, 0.9);
+            drawCloud(width * 0.62, height * 0.14, 0.8);
+
+            // Sparkling Ocean
+            const sea = ctx.createLinearGradient(0, seaTopY, 0, beachTopY);
+            sea.addColorStop(0, '#0ea5e9');
+            sea.addColorStop(1, '#22d3ee');
+            ctx.fillStyle = sea;
+            ctx.fillRect(0, seaTopY, width, beachTopY - seaTopY + 10);
+
+            // Sailboat
+            const boatX = width * 0.28 + Math.sin(time * 0.001) * 18;
+            const boatY = seaTopY + 26;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(boatX - 28, boatY);
+            ctx.lineTo(boatX + 28, boatY);
+            ctx.lineTo(boatX + 18, boatY + 14);
+            ctx.lineTo(boatX - 18, boatY + 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(boatX, boatY - 38);
+            ctx.lineTo(boatX + 24, boatY - 4);
+            ctx.lineTo(boatX, boatY - 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Friendly Blue Whale with Water Spout
+            const whaleX = width * 0.66;
+            const whaleY = seaTopY + (beachTopY - seaTopY) * 0.55 + Math.sin(time * 0.0025) * 5;
+            ctx.save();
+            ctx.translate(whaleX, whaleY);
+            // Water spout
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 3;
+            const spoutH = 18 + Math.sin(time * 0.005) * 5;
+            ctx.beginPath();
+            ctx.moveTo(0, -18);
+            ctx.quadraticCurveTo(-12, -18 - spoutH, -20, -12 - spoutH);
+            ctx.moveTo(0, -18);
+            ctx.quadraticCurveTo(12, -18 - spoutH, 20, -12 - spoutH);
+            ctx.stroke();
+
+            // Whale body
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 44, 22, 0, Math.PI, 0);
+            ctx.fill();
+            // Tail
+            ctx.beginPath();
+            ctx.moveTo(40, 0);
+            ctx.lineTo(58, -14);
+            ctx.lineTo(54, 0);
+            ctx.lineTo(62, 10);
+            ctx.closePath();
+            ctx.fill();
+            // Eye & Smile
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-22, -7, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-23, -7, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Golden Sandy Beach
+            const sand = ctx.createLinearGradient(0, beachTopY, 0, height);
+            sand.addColorStop(0, '#fde68a');
+            sand.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = sand;
+            ctx.fillRect(0, beachTopY, width, height - beachTopY);
+
+            // White foam wave line
+            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            for (let x = 0; x <= width; x += 30) {
+                const wy = beachTopY + Math.sin(x * 0.03 + time * 0.003) * 4;
+                if (x === 0) ctx.moveTo(x, wy);
+                else ctx.lineTo(x, wy);
+            }
+            ctx.stroke();
+
+            // Starfish on sand
+            drawStarfish(width * 0.24, beachTopY + height * 0.11, '#f97316');
+            drawStarfish(width * 0.78, beachTopY + height * 0.13, '#ec4899');
+        }
+
+        function drawStarfish(x, y, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? 14 : 6;
+                const a = (i * Math.PI) / 5;
+                if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 5: САНСРЫН АЯЛАЛ (Child-Friendly Colorful Outer Space)
+        // -------------------------------------------------------------------------
+        function drawStage5_OuterSpace(time) {
+            const spaceGrad = ctx.createLinearGradient(0, 0, 0, height);
+            spaceGrad.addColorStop(0, '#1e1b4b');
+            spaceGrad.addColorStop(0.55, '#312e81');
+            spaceGrad.addColorStop(1, '#4c1d95');
+            ctx.fillStyle = spaceGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Twinkling colorful stars
+            spaceStars.forEach((st, idx) => {
+                const alpha = 0.4 + Math.abs(Math.sin(time * 0.003 + st.phase)) * 0.6;
+                ctx.fillStyle = idx % 3 === 0 ? `rgba(253, 224, 71, ${alpha})` : `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(width * st.rx, height * st.ry, st.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Friendly Crescent Moon
+            const moonX = width * 0.85;
+            const moonY = height * 0.18;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, 32, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#252162';
+            ctx.beginPath();
+            ctx.arc(moonX - 12, moonY - 6, 26, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ringed Planet (Saturn)
+            const satX = width * 0.24;
+            const satY = height * 0.42;
+            ctx.save();
+            ctx.translate(satX, satY);
+            ctx.rotate(-0.25);
+            ctx.strokeStyle = '#f472b6';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 56, 15, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.arc(0, 0, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Smiling Earth / Blue Planet
+            const earthX = width * 0.76;
+            const earthY = height * 0.64;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(earthX, earthY, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(earthX - 10, earthY - 8, 12, 0, Math.PI * 2);
+            ctx.arc(earthX + 12, earthY + 8, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cute Rocket Ship floating gently
+            const rX = width * 0.5 + Math.cos(time * 0.0012) * 35;
+            const rY = height * 0.72 + Math.sin(time * 0.002) * 14;
+            ctx.save();
+            ctx.translate(rX, rY);
+            ctx.rotate(0.35);
+            // Flame
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(-10, 24);
+            ctx.lineTo(0, 42 + Math.sin(time * 0.02) * 6);
+            ctx.lineTo(10, 24);
+            ctx.closePath();
+            ctx.fill();
+            // Rocket Body
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 16, 28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Red Nose & Fins
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(-12, -16); ctx.lineTo(0, -34); ctx.lineTo(12, -16);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(-14, 12); ctx.lineTo(-24, 26); ctx.lineTo(-10, 22);
+            ctx.moveTo(14, 12); ctx.lineTo(24, 26); ctx.lineTo(10, 22);
+            ctx.fill();
+            // Window
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(0, -4, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 6: АМТТАНЫ ҮЛГЭРИЙН ОРОН (Candyland Fairytale)
+        // -------------------------------------------------------------------------
+        function drawStage6_Candyland(time) {
+            const horizonY = height * 0.60;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#fbcfe8');
+            sky.addColorStop(0.6, '#fce7f3');
+            sky.addColorStop(1, '#fef3c7');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            drawSmilingSun(width * 0.86, height * 0.16, 26, time);
+
+            // Pink Cotton Candy Clouds
+            [0.25, 0.56, 0.78].forEach((rx, i) => {
+                ctx.save();
+                ctx.translate(width * rx, height * (0.16 + (i % 2) * 0.05));
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 24, 0, Math.PI * 2);
+                ctx.arc(22, -4, 26, 0, Math.PI * 2);
+                ctx.arc(44, 2, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Strawberry Frosting Hills
+            ctx.fillStyle = '#f9a8d4';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY + 10);
+            ctx.quadraticCurveTo(width * 0.25, horizonY - 55, width * 0.52, horizonY + 10);
+            ctx.quadraticCurveTo(width * 0.78, horizonY - 50, width, horizonY + 10);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            const ground = ctx.createLinearGradient(0, horizonY, 0, height);
+            ground.addColorStop(0, '#f472b6');
+            ground.addColorStop(1, '#db2777');
+            ctx.fillStyle = ground;
+            ctx.fillRect(0, horizonY + 16, width, height - horizonY);
+
+            // Giant Lollipop Trees
+            const lolliPositions = [0.16, 0.36, 0.64, 0.84];
+            const lolliColors = ['#ef4444', '#38bdf8', '#a855f7', '#f59e0b'];
+            lolliPositions.forEach((rx, i) => {
+                const lx = width * rx;
+                const ly = horizonY + 25 + (i % 2) * 18;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(lx - 4, ly - 55, 8, 60);
+
+                ctx.fillStyle = lolliColors[i];
+                ctx.beginPath();
+                ctx.arc(lx, ly - 65, 26, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(lx, ly - 65, 16, 0, Math.PI * 1.5);
+                ctx.stroke();
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 7: ҮЛЭГ ГҮРВЭЛИЙН ХӨНДИЙ (Friendly Dinosaur Valley)
+        // -------------------------------------------------------------------------
+        function drawStage7_DinosaurValley(time) {
+            const horizonY = height * 0.60;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#fed7aa');
+            sky.addColorStop(0.55, '#fef08a');
+            sky.addColorStop(1, '#dcfce7');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            drawSmilingSun(width * 0.85, height * 0.16, 26, time);
+
+            // Friendly Volcano in background
+            const volX = width * 0.72;
+            ctx.fillStyle = '#78350f';
+            ctx.beginPath();
+            ctx.moveTo(volX - 95, horizonY + 5);
+            ctx.lineTo(volX - 24, horizonY - 105);
+            ctx.lineTo(volX + 24, horizonY - 105);
+            ctx.lineTo(volX + 95, horizonY + 5);
+            ctx.closePath();
+            ctx.fill();
+            // Lava cap
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(volX - 24, horizonY - 105);
+            ctx.lineTo(volX + 24, horizonY - 105);
+            ctx.lineTo(volX + 34, horizonY - 82);
+            ctx.lineTo(volX + 10, horizonY - 92);
+            ctx.lineTo(volX - 8, horizonY - 80);
+            ctx.lineTo(volX - 32, horizonY - 86);
+            ctx.closePath();
+            ctx.fill();
+
+            // Valley ground
+            const ground = ctx.createLinearGradient(0, horizonY, 0, height);
+            ground.addColorStop(0, '#84cc16');
+            ground.addColorStop(1, '#4d7c0f');
+            ctx.fillStyle = ground;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            // Cute Green Brachiosaurus Dino
+            const dx = width * 0.30;
+            const dy = horizonY + height * 0.14;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.fillStyle = '#22c55e';
+            // Body
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Legs
+            ctx.fillRect(-24, 14, 10, 22);
+            ctx.fillRect(14, 14, 10, 22);
+            // Long Neck & Head
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(26, -8);
+            ctx.quadraticCurveTo(38, -42, 46, -54);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.ellipse(52, -55, 13, 9, 0.1, 0, Math.PI * 2);
+            ctx.fill();
+            // Tail
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.moveTo(-34, 0);
+            ctx.quadraticCurveTo(-56, -8, -64, -18);
+            ctx.stroke();
+            // Eye
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(54, -57, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(55, -57, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 8: ӨВЛИЙН ЦАСАН ХОТХОН (Winter Snow Wonderland & Snowman)
+        // -------------------------------------------------------------------------
+        function drawStage8_WinterWonderland(time) {
+            const horizonY = height * 0.60;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#38bdf8');
+            sky.addColorStop(0.6, '#bae6fd');
+            sky.addColorStop(1, '#f0f9ff');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            drawSmilingSun(width * 0.86, height * 0.16, 25, time);
+
+            // Snowy Hills
+            ctx.fillStyle = '#e0f2fe';
+            ctx.beginPath();
+            ctx.moveTo(0, horizonY + 10);
+            ctx.quadraticCurveTo(width * 0.3, horizonY - 50, width * 0.62, horizonY + 8);
+            ctx.quadraticCurveTo(width * 0.85, horizonY - 35, width, horizonY + 10);
+            ctx.lineTo(width, height);
+            ctx.lineTo(0, height);
+            ctx.closePath();
+            ctx.fill();
+
+            const snowGround = ctx.createLinearGradient(0, horizonY, 0, height);
+            snowGround.addColorStop(0, '#f8fafc');
+            snowGround.addColorStop(1, '#cbd5e1');
+            ctx.fillStyle = snowGround;
+            ctx.fillRect(0, horizonY + 14, width, height - horizonY);
+
+            // Snow-covered Pine Trees
+            [0.16, 0.84].forEach(rx => {
+                drawPineTree(width * rx, horizonY + 18, 1.0);
+            });
+
+            // Cheerful Snowman with Red Scarf & Carrot Nose
+            const smX = width * 0.68;
+            const smY = horizonY + height * 0.16;
+            ctx.save();
+            ctx.translate(smX, smY);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 12, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -16, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, -39, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // Scarf
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-14, -28, 28, 6);
+            ctx.fillRect(6, -24, 6, 16);
+            // Hat
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-15, -52, 30, 4);
+            ctx.fillRect(-10, -68, 20, 16);
+            // Carrot Nose
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath();
+            ctx.moveTo(0, -39); ctx.lineTo(13, -37); ctx.lineTo(0, -35);
+            ctx.closePath();
+            ctx.fill();
+            // Eyes
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-4, -42, 2, 0, Math.PI * 2);
+            ctx.arc(4, -42, 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Gentle Falling Snowflakes
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            snowflakes.forEach(sf => {
+                if (!isPaused && !isModalBlocking) {
+                    sf.ry += sf.speed * 0.015;
+                    if (sf.ry > 1) sf.ry = 0;
+                }
+                const sx = width * sf.rx + Math.sin(time * 0.002 + sf.drift) * 12;
+                const sy = height * sf.ry;
+                ctx.beginPath();
+                ctx.arc(sx, sy, sf.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 9: ХӨГЖИЛТЭЙ ФЕРМ (Happy Farmyard with Barn, Windmill & Tractor)
+        // -------------------------------------------------------------------------
+        function drawStage9_HappyFarm(time) {
+            const horizonY = height * 0.59;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#38bdf8');
+            sky.addColorStop(1, '#fef9c3');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            drawSmilingSun(width * 0.86, height * 0.16, 26, time);
+            drawCloud(width * 0.32, height * 0.16, 0.9);
+
+            const field = ctx.createLinearGradient(0, horizonY, 0, height);
+            field.addColorStop(0, '#84cc16');
+            field.addColorStop(1, '#4d7c0f');
+            ctx.fillStyle = field;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            // Red Barn
+            const barnX = width * 0.25;
+            const barnY = horizonY + 26;
+            ctx.save();
+            ctx.translate(barnX, barnY);
+            ctx.fillStyle = '#dc2626';
+            ctx.fillRect(-45, -45, 90, 50);
+            ctx.beginPath();
+            ctx.moveTo(-50, -45);
+            ctx.lineTo(-30, -72);
+            ctx.lineTo(0, -82);
+            ctx.lineTo(30, -72);
+            ctx.lineTo(50, -45);
+            ctx.closePath();
+            ctx.fill();
+            // White X Barn Doors
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(-18, -32, 36, 37);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(-18, -32, 36, 37);
+            ctx.beginPath();
+            ctx.moveTo(-18, -32); ctx.lineTo(18, 5);
+            ctx.moveTo(18, -32); ctx.lineTo(-18, 5);
+            ctx.stroke();
+            ctx.restore();
+
+            // Spinning Windmill
+            const wmX = width * 0.74;
+            const wmY = horizonY + 22;
+            ctx.save();
+            ctx.translate(wmX, wmY);
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(-18, 5); ctx.lineTo(-10, -68); ctx.lineTo(10, -68); ctx.lineTo(18, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ea580c';
+            ctx.beginPath();
+            ctx.arc(0, -68, 12, Math.PI, 0);
+            ctx.fill();
+            // Blades
+            ctx.translate(0, -64);
+            ctx.rotate(time * 0.0018);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(-36, 0); ctx.lineTo(36, 0);
+            ctx.moveTo(0, -36); ctx.lineTo(0, 36);
+            ctx.stroke();
+            ctx.restore();
+
+            // Cute Red Tractor
+            const trX = width * 0.52;
+            const trY = horizonY + height * 0.16;
+            ctx.save();
+            ctx.translate(trX, trY);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(-20, -18, 38, 20);
+            ctx.fillRect(-18, -34, 20, 18);
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(-14, -30, 12, 11);
+            // Wheels
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.arc(-10, 4, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(16, 8, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(-10, 4, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(16, 8, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+
+        // -------------------------------------------------------------------------
+        // STAGE 10: БАЯРЫН ЦАЙЗ БА САЛЮТ (Celebration Castle & Fireworks!)
+        // -------------------------------------------------------------------------
+        function drawStage10_CelebrationCastle(time) {
+            const horizonY = height * 0.62;
+
+            // Festive Twilight Purple-Blue Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+            sky.addColorStop(0, '#1e1b4b');
+            sky.addColorStop(0.55, '#4338ca');
+            sky.addColorStop(1, '#818cf8');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, width, horizonY + 10);
+
+            // Twinkling Stars
+            spaceStars.slice(0, 30).forEach(st => {
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.8)';
+                ctx.beginPath();
+                ctx.arc(width * st.rx, height * st.ry * 0.65, st.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Animated Festive Fireworks
+            drawStage10Fireworks(time);
+
+            // Emerald Festival Lawn
+            const lawn = ctx.createLinearGradient(0, horizonY, 0, height);
+            lawn.addColorStop(0, '#10b981');
+            lawn.addColorStop(1, '#047857');
+            ctx.fillStyle = lawn;
+            ctx.fillRect(0, horizonY, width, height - horizonY);
+
+            // Fairytale Celebration Castle
+            const cx = width * 0.5;
+            const cy = horizonY + 28;
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Main Castle Keep
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(-65, -75, 130, 80);
+
+            // Left & Right Towers
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(-85, -95, 28, 100);
+            ctx.fillRect(57, -95, 28, 100);
+
+            // Center Tall Tower
+            ctx.fillRect(-24, -115, 48, 45);
+
+            // Colorful Cone Roofs
+            const drawRoof = (rx, ry, rw, rh, col) => {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.moveTo(rx - rw, ry);
+                ctx.lineTo(rx, ry - rh);
+                ctx.lineTo(rx + rw, ry);
+                ctx.closePath();
+                ctx.fill();
+            };
+            drawRoof(-71, -95, 18, 34, '#ec4899');
+            drawRoof(71, -95, 18, 34, '#ec4899');
+            drawRoof(0, -115, 28, 42, '#8b5cf6');
+
+            // Waving Flags on Top
+            const wave = Math.sin(time * 0.006) * 4;
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath();
+            ctx.moveTo(0, -157);
+            ctx.lineTo(22, -151 + wave);
+            ctx.lineTo(0, -145);
+            ctx.closePath();
+            ctx.fill();
+
+            // Golden Castle Gate
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.arc(0, -18, 18, Math.PI, 0);
+            ctx.lineTo(18, 5);
+            ctx.lineTo(-18, 5);
+            ctx.closePath();
+            ctx.fill();
+
+            // "1А" Banner across the Castle Wall!
+            ctx.fillStyle = '#e11d48';
+            ctx.beginPath();
+            ctx.roundRect(-34, -64, 68, 24, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.font = "900 15px 'Nunito', sans-serif";
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('1А АНГИ', 0, -52);
+
+            ctx.restore();
+        }
+
+        function drawStage10Fireworks(time) {
+            const spots = [
+                { rx: 0.24, ry: 0.26, col: '#f43f5e', offset: 0 },
+                { rx: 0.76, ry: 0.24, col: '#facc15', offset: 1.7 },
+                { rx: 0.50, ry: 0.20, col: '#38bdf8', offset: 3.1 }
+            ];
+            spots.forEach(sp => {
+                const cycle = ((time * 0.0012 + sp.offset) % 2.2) / 2.2;
+                const radius = cycle * 55;
+                const alpha = Math.max(0, 1 - cycle);
+                ctx.save();
+                ctx.translate(width * sp.rx, height * sp.ry);
+                ctx.fillStyle = sp.col;
+                ctx.globalAlpha = alpha;
+                for (let i = 0; i < 12; i++) {
+                    const a = (i * Math.PI * 2) / 12;
+                    ctx.beginPath();
+                    ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // SHARED BACKGROUND HELPERS (Sun, Clouds, Ger, Sheep, Flowers)
+        // -------------------------------------------------------------------------
+        function drawSmilingSun(sunX, sunY, radius, time) {
+            const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, radius * 4.5);
+            sunGlow.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
+            sunGlow.addColorStop(0.4, 'rgba(254, 240, 138, 0.45)');
+            sunGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = sunGlow;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, radius * 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(sunX, sunY, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cute friendly smile
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath();
+            ctx.arc(sunX - radius * 0.3, sunY - radius * 0.15, 2.2, 0, Math.PI * 2);
+            ctx.arc(sunX + radius * 0.3, sunY - radius * 0.15, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(sunX, sunY + radius * 0.05, radius * 0.32, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+        }
+
+        function drawCloud(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 24, 0, Math.PI * 2);
+            ctx.arc(22, -5, 28, 0, Math.PI * 2);
+            ctx.arc(48, 1, 22, 0, Math.PI * 2);
+            ctx.arc(-20, 4, 18, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawNaturalSnowPatch(cx, cy, w, h) {
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, w, h, -0.08, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawDistantForest(startX, baseY, count, scale) {
+            ctx.save();
+            for (let i = 0; i < count; i++) {
+                const tx = startX + i * 13 * scale;
+                const th = (12 + (i % 3) * 4) * scale;
+                const ty = baseY + Math.sin(i * 1.4) * 2;
+                ctx.fillStyle = i % 2 === 0 ? '#4d6f58' : '#597d63';
+                ctx.beginPath();
+                ctx.moveTo(tx, ty - th);
+                ctx.lineTo(tx - 5.5 * scale, ty);
+                ctx.lineTo(tx + 5.5 * scale, ty);
+                ctx.closePath();
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawSteppeLakeAndRiver(horizonY, time) {
+            const lakeX = width * 0.56;
+            const lakeY = horizonY + height * 0.085;
+            const lakeW = Math.max(85, width * 0.165);
+            const lakeH = Math.max(18, height * 0.038);
+
+            ctx.fillStyle = 'rgba(218, 208, 176, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(lakeX, lakeY, lakeW + 6, lakeH + 3.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const waterGrad = ctx.createLinearGradient(lakeX - lakeW, lakeY - lakeH, lakeX + lakeW, lakeY + lakeH);
+            waterGrad.addColorStop(0, '#5b9ec9');
+            waterGrad.addColorStop(0.5, '#76b5dc');
+            waterGrad.addColorStop(1, '#98cae8');
+            ctx.fillStyle = waterGrad;
+            ctx.beginPath();
+            ctx.ellipse(lakeX, lakeY, lakeW, lakeH, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const bob = Math.sin(time * 0.0026) * 1.2;
+            drawSwan(lakeX - 20, lakeY - 1 + bob, 0.75, 1);
+            drawSwan(lakeX + 14, lakeY + 3 - bob, 0.7, -1);
+        }
+
+        function drawSwan(x, y, scale, dir) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale * dir, scale);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 10.5, 5, -0.05, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(7, -2);
+            ctx.bezierCurveTo(12, -8, 7, -14, 11.5, -13);
+            ctx.stroke();
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(12.5, -13.5);
+            ctx.lineTo(16, -12.5);
+            ctx.lineTo(12.5, -11.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawSmoke(x, y, time) {
+            ctx.save();
+            for (let i = 0; i < 3; i++) {
+                const progress = ((time * 0.015 + i * 20) % 52) / 52;
+                const sy = y - progress * 44;
+                const sx = x + Math.sin(time * 0.0018 + i * 1.5) * 6 + progress * 10;
+                const alpha = Math.max(0, 0.28 * (1 - progress));
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, 4.5 + progress * 7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawMongolianGer(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const wallHalfW = 74;
+            const wallTopY = -18;
+            const wallBotY = 22;
+            const roofPeakY = -54;
+
+            ctx.fillStyle = 'rgba(34, 54, 22, 0.24)';
+            ctx.beginPath();
+            ctx.ellipse(0, wallBotY + 3, wallHalfW + 14, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.moveTo(-wallHalfW, wallTopY);
+            ctx.lineTo(-wallHalfW, wallBotY);
+            ctx.quadraticCurveTo(0, wallBotY + 5, wallHalfW, wallBotY);
+            ctx.lineTo(wallHalfW, wallTopY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = '#3b6e9c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-wallHalfW, wallTopY + 3);
+            ctx.quadraticCurveTo(0, wallTopY + 6, wallHalfW, wallTopY + 3);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-wallHalfW - 5, wallTopY);
+            ctx.quadraticCurveTo(-wallHalfW * 0.45, roofPeakY + 4, -14, roofPeakY);
+            ctx.lineTo(14, roofPeakY);
+            ctx.quadraticCurveTo(wallHalfW * 0.45, roofPeakY + 4, wallHalfW + 5, wallTopY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Toono
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, roofPeakY + 2, 15, 4.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Door
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(-12, wallBotY - 33, 24, 33);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-12, wallBotY - 33, 24, 33);
+
+            ctx.restore();
+        }
+
+        function drawHorseAndHitchingPost(x, y, scale) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            const postX = 24;
+            ctx.fillStyle = '#6b4423';
+            ctx.fillRect(postX - 2.5, -18, 5, 33);
+
+            ctx.fillStyle = '#8b5a2b';
+            ctx.beginPath();
+            ctx.ellipse(-6, -3, 17, 7.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#6e441e';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(-18, 2); ctx.lineTo(-20, 14);
+            ctx.moveTo(-13, 3); ctx.lineTo(-14, 14);
+            ctx.moveTo(5, 2); ctx.lineTo(6, 14);
+            ctx.moveTo(9, 2); ctx.lineTo(9.5, 14);
+            ctx.stroke();
+
+            ctx.fillStyle = '#8b5a2b';
+            ctx.beginPath();
+            ctx.moveTo(4, -7); ctx.lineTo(13, -19); ctx.lineTo(18, -16); ctx.lineTo(10, -2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(18.5, -14.5, 6.5, 3.6, 0.35, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawSheep(x, y, scale, dir, phase) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale * dir, scale);
+            const headBob = Math.sin(phase * 0.003) * 1.2;
+
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.2;
+            [-7, -3, 4, 8].forEach(lx => {
+                ctx.beginPath();
+                ctx.moveTo(lx, 4);
+                ctx.lineTo(lx, 10.5);
+                ctx.stroke();
+            });
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 11, 6.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.ellipse(12.5, 1.5 + headBob, 4.8, 3.3, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawForegroundFlowers(time) {
+            const flowerSpots = [
+                { rx: 0.07, ry: 0.88, color: '#f7e388' },
+                { rx: 0.15, ry: 0.92, color: '#e89ab5' },
+                { rx: 0.27, ry: 0.90, color: '#f8fafc' },
+                { rx: 0.40, ry: 0.93, color: '#f7e388' },
+                { rx: 0.66, ry: 0.91, color: '#f8fafc' },
+                { rx: 0.78, ry: 0.93, color: '#f7e388' },
+                { rx: 0.90, ry: 0.89, color: '#c4a7e7' }
+            ];
+            const sway = Math.sin(time * 0.002) * 2;
+            flowerSpots.forEach((f, idx) => {
+                const fx = width * f.rx;
+                const fy = height * f.ry;
+                const localSway = sway * (idx % 2 === 0 ? 1 : -1);
+
+                ctx.strokeStyle = '#4d7236';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(fx, fy + 9);
+                ctx.lineTo(fx - 3.5 + localSway, fy);
+                ctx.stroke();
+
+                ctx.fillStyle = f.color;
+                ctx.beginPath();
+                ctx.arc(fx - 3.5 + localSway, fy - 0.5, 2.8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        // =========================================================================
+        // 7. POP PARTICLES & CELEBRATION EFFECTS
+        // =========================================================================
+        function spawnConfettiBurst(x, y, palette = null) {
+            const colors = palette
+                ? [palette.main, palette.light, '#fde047', '#38bdf8', '#ffffff', '#f472b6']
+                : ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#fde047'];
+
+            for (let i = 0; i < 36; i++) {
+                const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.3;
+                const speed = 3 + Math.random() * 8;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2,
+                    size: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.25
+                });
+            }
+        }
+
+        function spawnPopEffect(x, y, palette, wordText) {
+            playPopSound();
+            spawnConfettiBurst(x, y, palette);
+
+            floatingTexts.push({
+                x,
+                y,
+                text: `⭐ Мундаг! "${wordText}"`,
+                alpha: 1,
+                vy: -1.8
+            });
+        }
+
+        function updateAndDrawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.22;
+                p.alpha -= 0.022;
+                p.rotation += p.vRot;
+
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                ctx.restore();
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy;
+                ft.alpha -= 0.015;
+                if (ft.alpha <= 0) {
+                    floatingTexts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = "900 22px 'Nunito', sans-serif";
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillStyle = '#fef08a';
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        // =========================================================================
+        // 8. INTERACTION (CLICK / TOUCH TO POP BALLOON)
+        // =========================================================================
+        function handlePointerDown(clientX, clientY) {
+            if (isModalBlocking) return;
+            const rect = canvas.getBoundingClientRect();
+            const px = clientX - rect.left;
+            const py = clientY - rect.top;
+            const isMobile = width < 640;
+            const hitScale = isMobile ? 1.28 : 1.15;
+
+            for (let i = balloons.length - 1; i >= 0; i--) {
+                const b = balloons[i];
+                let isHit = false;
+
+                if (b.type === 'round') {
+                    const dx = (px - b.x) / (b.rx * hitScale);
+                    const dy = (py - b.y) / (b.ry * hitScale);
+                    if (dx * dx + dy * dy <= 1) {
+                        isHit = true;
+                    }
+                } else {
+                    const pad = isMobile ? 18 : 8;
+                    const halfW = b.curveSpan * 0.5 + b.tubeRadius + pad;
+                    const halfH = b.tubeRadius + b.archHeight * 0.95 + pad;
+                    if (Math.abs(px - b.x) <= halfW && Math.abs(py - b.y) <= halfH) {
+                        isHit = true;
+                    }
+                }
+
+                if (isHit) {
+                    score++;
+                    document.getElementById('scoreDisplay').textContent = score;
+                    spawnPopEffect(b.x, b.y, b.palette, b.text);
+                    balloons.splice(i, 1);
+                    handleBalloonPoppedProgression();
+
+                    setTimeout(() => {
+                        if (!isModalBlocking && balloons.length === 0) {
+                            balloons.push(createBalloon());
+                        }
+                    }, 350);
+                    break;
+                }
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            handlePointerDown(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                e.preventDefault();
+                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        // =========================================================================
+        // 9. MAIN GAME LOOP
+        // =========================================================================
+        function gameLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            ctx.clearRect(0, 0, width, height);
+
+            drawStageBackground(timestamp);
+
+            if (!isPaused && !isModalBlocking && balloons.length === 0) {
+                balloons.push(createBalloon());
+            }
+
+            const activeSpeed = getEffectiveSpeed();
+
+            for (let i = balloons.length - 1; i >= 0; i--) {
+                const b = balloons[i];
+
+                if (!isPaused && !isModalBlocking) {
+                    b.y -= 65 * activeSpeed * dt;
+                    b.wobblePhase += b.wobbleSpeed * dt;
+                    b.x += Math.cos(b.wobblePhase) * b.swayAmp * dt;
+                }
+
+                if (b.type === 'round') {
+                    drawRoundBalloon(b);
+                } else {
+                    drawCurvedBalloon(b);
+                }
+
+                const topLimit = b.type === 'round' ? -b.ry - 130 : -b.tubeRadius - 130;
+                if (b.y < topLimit) {
+                    balloons.splice(i, 1);
+                    if (!isModalBlocking) {
+                        balloons.push(createBalloon());
+                    }
+                }
+            }
+
+            updateAndDrawParticles();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // =========================================================================
+        // 10. UI CONTROLS & MODAL LIST LOGIC
+        // =========================================================================
+        function setGameMode(mode) {
+            gameMode = mode;
+
+            const btnWord = document.getElementById('modeWordBtn');
+            const btnSent = document.getElementById('modeSentenceBtn');
+            const btnMix = document.getElementById('modeMixedBtn');
+
+            const baseClass = "flex-1 sm:flex-initial px-2 sm:px-3.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-extrabold transition whitespace-nowrap ";
+            btnWord.className = baseClass + (mode === 'word' ? "bg-sky-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900");
+            btnSent.className = baseClass + (mode === 'sentence' ? "bg-emerald-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900");
+            btnMix.className = baseClass + (mode === 'mixed' ? "bg-amber-500 text-white shadow-sm" : "text-slate-600 hover:text-slate-900");
+
+            balloons = [createBalloon()];
+        }
+
+        function updateSpeed(val) {
+            const num = parseInt(val, 10);
+            baseSpeedMultiplier = 0.25 + num * 0.24;
+
+            const label = document.getElementById('speedLabel');
+            if (num <= 2) label.textContent = 'Маш удаан';
+            else if (num <= 4) label.textContent = 'Удаан';
+            else if (num <= 7) label.textContent = 'Дунд';
+            else label.textContent = 'Хурдан';
+        }
+
+        function togglePause() {
+            isPaused = !isPaused;
+            document.getElementById('pauseBtn').textContent = isPaused ? '▶️' : '⏸️';
+        }
+
+        function spawnImmediateBalloon() {
+            if (isPaused) togglePause();
+            if (!isModalBlocking) {
+                balloons = [createBalloon()];
+            }
+        }
+
+        let currentModalTab = 'sentences';
+
+        function openListModal() {
+            rebuildActiveVocabulary(false);
+            switchModalTab(currentModalTab);
+            document.getElementById('listModal').classList.remove('hidden');
+        }
+
+        function closeListModal() {
+            rebuildActiveVocabulary(true);
+            document.getElementById('listModal').classList.add('hidden');
+            balloons = [createBalloon()];
+        }
+
+        function switchModalTab(tab) {
+            currentModalTab = tab;
+            const tabS = document.getElementById('tabSentences');
+            const tabW = document.getElementById('tabWords');
+            const bulkBar = document.getElementById('bulkControlsBar');
+
+            if (tab === 'sentences') {
+                tabS.className = "flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-500 text-white shadow-sm whitespace-nowrap";
+                tabW.className = "flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 whitespace-nowrap";
+                bulkBar.classList.remove('hidden');
+                renderSentencesList();
+            } else {
+                tabW.className = "flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-500 text-white shadow-sm whitespace-nowrap";
+                tabS.className = "flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-200 text-slate-700 hover:bg-slate-300 whitespace-nowrap";
+                bulkBar.classList.add('hidden');
+                renderWordsList();
+            }
+        }
+
+        function toggleSingleSentence(index) {
+            if (!SENTENCE_ITEMS[index]) return;
+            SENTENCE_ITEMS[index].checked = !SENTENCE_ITEMS[index].checked;
+            rebuildActiveVocabulary(true);
+            renderSentencesList();
+        }
+
+        function selectAllSentences(state) {
+            SENTENCE_ITEMS.forEach(item => {
+                item.checked = Boolean(state);
+            });
+            rebuildActiveVocabulary(true);
+            renderSentencesList();
+        }
+
+        function toggleGroupSelection(groupNum) {
+            const groupItems = SENTENCE_ITEMS.filter(item => item.group === groupNum);
+            if (groupItems.length === 0) return;
+            const allChecked = groupItems.every(item => item.checked);
+            const targetState = !allChecked;
+            groupItems.forEach(item => {
+                item.checked = targetState;
+            });
+            rebuildActiveVocabulary(true);
+            renderSentencesList();
+        }
+
+        function renderSentencesList() {
+            const container = document.getElementById('modalContent');
+            container.innerHTML = '';
+
+            SENTENCE_ITEMS.forEach((item, index) => {
+                if (index === 0 || SENTENCE_ITEMS[index - 1].group !== item.group) {
+                    const groupHeader = document.createElement('div');
+                    groupHeader.className = "pt-2 pb-1 px-1 flex items-center justify-between";
+                    groupHeader.innerHTML = `
+                        <span class="text-xs font-black uppercase tracking-wider ${item.group === 1 ? 'text-sky-700 bg-sky-100' : 'text-amber-800 bg-amber-100'} px-3 py-1 rounded-lg">
+                            ${item.group === 1 ? '1-р багц (Өмнөх өгүүлбэрүүд)' : '2-р багц (Шинэ өгүүлбэрүүд)'}
+                        </span>
+                    `;
+                    container.appendChild(groupHeader);
+                }
+
+                const row = document.createElement('div');
+                row.className = `border rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 transition shadow-sm ${
+                    item.checked
+                        ? 'bg-white border-emerald-300 hover:bg-emerald-50/70'
+                        : 'bg-slate-100/80 border-slate-200 opacity-75 hover:opacity-100'
+                }`;
+
+                row.innerHTML = `
+                    <label class="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 cursor-pointer select-none">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} class="w-4 h-4 sm:w-5 sm:h-5 accent-emerald-600 rounded cursor-pointer shrink-0">
+                        <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg ${item.checked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'} font-black text-[11px] sm:text-xs flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </span>
+                        <span class="text-sm sm:text-lg font-extrabold ${item.checked ? 'text-slate-800' : 'text-slate-500'} break-words">
+                            ${item.text}
+                        </span>
+                    </label>
+                    <button type="button" class="launch-btn text-[11px] sm:text-xs font-extrabold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 sm:px-3 py-1.5 rounded-xl shrink-0 transition whitespace-nowrap">
+                        〰️ Хөөргөх
+                    </button>
+                `;
+
+                const checkbox = row.querySelector('input[type="checkbox"]');
+                checkbox.addEventListener('change', () => toggleSingleSentence(index));
+
+                const launchBtn = row.querySelector('.launch-btn');
+                launchBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    document.getElementById('listModal').classList.add('hidden');
+                    if (isPaused) togglePause();
+                    balloons = [createBalloon('curved', item.text)];
+                });
+
+                container.appendChild(row);
+            });
+        }
+
+        function renderWordsList() {
+            const container = document.getElementById('modalContent');
+            container.innerHTML = '';
+
+            if (ACTIVE_WORD_BANK.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 text-slate-600 font-bold bg-white rounded-2xl border border-slate-200">
+                        Одоогоор сонгогдсон өгүүлбэр алга байна. «Өгүүлбэрүүд» хэсгээс сонгоно уу.
+                    </div>
+                `;
+                return;
+            }
+
+            const grid = document.createElement('div');
+            grid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5";
+
+            ACTIVE_WORD_BANK.forEach((word) => {
+                const chip = document.createElement('button');
+                chip.className = "bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-400 rounded-2xl px-3 py-2.5 sm:py-3 text-center font-extrabold text-sm sm:text-lg text-slate-800 shadow-sm transition flex items-center justify-center gap-1.5";
+                chip.innerHTML = `<span class="text-sky-500 text-sm">🎈</span><span>${word}</span>`;
+                chip.onclick = () => {
+                    document.getElementById('listModal').classList.add('hidden');
+                    if (isPaused) togglePause();
+                    balloons = [createBalloon('round', word)];
+                };
+                grid.appendChild(chip);
+            });
+
+            container.appendChild(grid);
+        }
+
+        // Start the game loop on window load
+        window.onload = function () {
+            rebuildActiveVocabulary(true);
+            updateSpeed(document.getElementById('speedSlider').value);
+            updateStageHUD();
+            balloons.push(createBalloon());
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
